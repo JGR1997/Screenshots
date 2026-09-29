@@ -3,6 +3,8 @@ import pyscreenshot as ImageGrab #https://github.com/ponty/pyscreenshot/tree/3.1
 import sys
 from PySide6 import QtCore, QtWidgets, QtGui
 import time, os
+from cut_img import cut_img
+from pathlib import Path
 
 
 class MyWidget(QtWidgets.QWidget):
@@ -33,6 +35,7 @@ class MyWidget(QtWidgets.QWidget):
         
 
         self.button_screenshot = QtWidgets.QPushButton("Screenshot")
+        self.checkbox_gisfit = QtWidgets.QCheckBox("Auf größe eines GIS-Quartiers zuschneiden (Weißer hintergrund nötig)")
         self.layout = QtWidgets.QVBoxLayout(self)
         newlayout = QtWidgets.QHBoxLayout()
         newlayout.addWidget(QtWidgets.QLabel("Name:"))
@@ -45,7 +48,7 @@ class MyWidget(QtWidgets.QWidget):
         self.layout.addLayout(newlayout)
         self.layout.addWidget(self.button_screenshot)
         self.layout.addWidget(self.preview_label)
-        
+        self.layout.addWidget(self.checkbox_gisfit)
 
 
         newlayout =QtWidgets.QHBoxLayout()
@@ -88,6 +91,11 @@ class MyWidget(QtWidgets.QWidget):
         
         im.save(self.tb_speicherort.text() +"\\" + name)
         self.nr += 1
+        
+        if self.checkbox_gisfit.isChecked() == True:
+            cut_img(Path(self.tb_speicherort.text() +"\\" + name))
+
+
         self.load_last_screenshot()
 
     def load_last_screenshot(self):

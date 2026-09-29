@@ -2,14 +2,13 @@ from pathlib import Path
 from os import listdir
 from PIL import Image, ImageChops
 
-input_path = Path(r"P:\Wärmeplanung\01_Intern-Methodik\03_Bearbeitung\02_Vorlagen_Bearbeitung\Veröffentlichung nach dem WPG\In Entwicklung\Zielszenario\V1.5\Export_Zielszenario\Zielszenario_Diagramme neu 5.png")
+#input_path = Path(r"P:\Wärmeplanung\01_Intern-Methodik\03_Bearbeitung\02_Vorlagen_Bearbeitung\Veröffentlichung nach dem WPG\In Entwicklung\Zielszenario\V1.5\Export_Zielszenario\Zielszenario_Diagramme neu 5.png")
 
-files = [file for file in listdir(Path(__file__).parent) if file[-4:] == ".png"]
-print(files)
+
 
 
 def cut_img(path: Path):
-
+    print("aufgerufen")
     if not path.exists():
         raise FileNotFoundError(f"Bild nicht gefunden:\n{path}")
 
@@ -46,5 +45,14 @@ def cut_img(path: Path):
     else:
         print("Keine vom weißen Hintergrund abweichenden Pixel gefunden.")
 
-for f in files:
-    cut_img(Path(__file__).parent / f)
+def main():
+    files = [file for file in listdir(Path(__file__).parent) if file[-4:] == ".png"]
+    print(files)
+    for f in files:
+        cut_img(Path(__file__).parent / f)
+
+
+if __name__ == "__main__":
+    main()
+
+#cut_img(Path(r"C:\Users\johannes.raschel\Desktop\Screenshots\Eignungsprüfung_1.png"))
