@@ -1,10 +1,11 @@
 from pynput import mouse #https://pypi.org/project/pynput/
 import pyscreenshot as ImageGrab #https://github.com/ponty/pyscreenshot/tree/3.1
-import sys
 from PySide6 import QtCore, QtWidgets, QtGui
-import time, os
 from cut_img import cut_img
 from pathlib import Path
+from PIL import Image
+from io import BytesIO
+import time, os, sys, win32clipboard
 
 
 class MyWidget(QtWidgets.QWidget):
@@ -41,6 +42,7 @@ class MyWidget(QtWidgets.QWidget):
         newlayout.addWidget(QtWidgets.QLabel("Name:"))
         newlayout.addWidget(self.tb_name)
         self.layout.addLayout(newlayout)
+        self.btn_clipboard = QtWidgets.QPushButton("add to Clipboard")
 
         newlayout = QtWidgets.QHBoxLayout()
         newlayout.addWidget(QtWidgets.QLabel("Pfad:"))
@@ -49,6 +51,7 @@ class MyWidget(QtWidgets.QWidget):
         self.layout.addWidget(self.button_screenshot)
         self.layout.addWidget(self.preview_label)
         self.layout.addWidget(self.checkbox_gisfit)
+        
 
 
         newlayout =QtWidgets.QHBoxLayout()
@@ -70,6 +73,8 @@ class MyWidget(QtWidgets.QWidget):
         newlayout.addWidget(self.button_new_positions)
         newlayout.addWidget(self.button_update_positions)
         self.layout.addLayout(newlayout)
+        self.btn_clipboard.clicked.connect(self.add_to_clipboard)
+        self.layout.addWidget(self.btn_clipboard)
 
 
         self.button_screenshot.clicked.connect(self.screenshot)
@@ -129,6 +134,37 @@ class MyWidget(QtWidgets.QWidget):
         )
         self.preview_label.setPixmap(scaled)
         self.preview_label.setText("")
+
+    def add_to_clipboard(self):
+        folder = self.tb_speicherort.text().strip() or r"C:\Users\Johannes\Desktop\Screenshots"
+        if not os.path.isdir(folder):
+            self.preview_label.setText("Ungültiger Speicherort")
+            self.preview_label.setPixmap(QtGui.QPixmap())
+            return
+        candidates = [
+            os.path.join(folder, file_name)
+            for file_name in os.listdir(folder)
+            if file_name.lower().endswith(".png")
+        ]
+        if not candidates:
+            self.preview_label.setText("Noch kein Screenshot gefunden")
+            self.preview_label.setPixmap(QtGui.QPixmap())
+            return
+
+        latest_file = max(candidates, key=os.path.getmtime)
+        
+        image = Image.open(latest_file)
+        output = BytesIO()
+        image.convert("RGB").save(output, "BMP")
+        data = output.getvalue()[14:]
+        output.close()
+
+        win32clipboard.OpenClipboard()
+        win32clipboard.EmptyClipboard()
+        win32clipboard.SetClipboardData(win32clipboard.CF_DIB, data)
+        win32clipboard.CloseClipboard()
+
+
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
