@@ -1,11 +1,34 @@
-from pynput import mouse #https://pypi.org/project/pynput/
-import pyscreenshot as ImageGrab #https://github.com/ponty/pyscreenshot/tree/3.1
-from PySide6 import QtCore, QtWidgets, QtGui
-from cut_img import cut_img
-from pathlib import Path
-from PIL import Image
+import os
+import platform
+import re
+import sys
+import time
 from io import BytesIO
-import time, os, sys, win32clipboard
+from pathlib import Path
+
+import pyscreenshot as ImageGrab  #https://github.com/ponty/pyscreenshot/tree/3.1
+from PIL import Image
+from pynput import mouse  #https://pypi.org/project/pynput/
+from PySide6 import QtCore, QtGui, QtWidgets
+
+import mouse_interface_Linux
+from cut_img import cut_img
+
+
+def get_runtime():
+    system = platform.platform()
+    if re.search(r"Linux", system):
+        return "Linux"
+    elif re.search(r"Windows", system):
+        return "Windows"
+    else:
+        raise RuntimeError("Unbekanntes Betriebssystem: " + system)
+    
+runtime = get_runtime()
+if runtime == "Windows":
+    import win32clipboard
+elif runtime == "Linux":
+    import clipboard
 
 
 class MyWidget(QtWidgets.QWidget):
@@ -15,6 +38,8 @@ class MyWidget(QtWidgets.QWidget):
         self.await_release = False
         self.setFixedSize(500,500)
         self.positions = [None, None, None, None]  # Default positions (x1, y1, x2, y2)
+
+        self.runtime = get_runtime()
         
         self.nr = 0
 
@@ -80,6 +105,8 @@ class MyWidget(QtWidgets.QWidget):
         self.button_screenshot.clicked.connect(self.screenshot)
         self.load_last_screenshot()
 
+
+
     def screenshot(self):
         # grab a specific area
         im = ImageGrab.grab(bbox=self.positions)
@@ -87,18 +114,18 @@ class MyWidget(QtWidgets.QWidget):
         
         name = self.tb_name.text() +".png"
 
-        while  os.path.exists(self.tb_speicherort.text() +"\\" + name):
+        while  os.path.exists(Path(self.tb_speicherort.text()) / name):
             nr += 1
             #print(name)
             name = self.tb_name.text() +"_"+ str(nr) + ".png"
             
         # save image file
         
-        im.save(self.tb_speicherort.text() +"\\" + name)
+        im.save(Path(self.tb_speicherort.text()) / name)
         self.nr += 1
         
         if self.checkbox_gisfit.isChecked() == True:
-            cut_img(Path(self.tb_speicherort.text() +"\\" + name))
+            cut_img(Path(self.tb_speicherort.text()) / name)
 
 
         self.load_last_screenshot()
@@ -159,10 +186,14 @@ class MyWidget(QtWidgets.QWidget):
         data = output.getvalue()[14:]
         output.close()
 
-        win32clipboard.OpenClipboard()
-        win32clipboard.EmptyClipboard()
-        win32clipboard.SetClipboardData(win32clipboard.CF_DIB, data)
-        win32clipboard.CloseClipboard()
+        if self.runtime == "Windows":
+            win32clipboard.OpenClipboard()
+            win32clipboard.EmptyClipboard()
+            win32clipboard.SetClipboardData(win32clipboard.CF_DIB, data)
+            win32clipboard.CloseClipboard()
+        elif self.runtime == "Linux":
+            clipboard.clear()
+            clipboard.copy_image(image)
 
 
 
@@ -181,33 +212,40 @@ class MyWidget(QtWidgets.QWidget):
             print("Invalid position values. Please enter valid integers.")
     
     def get_initial_positions(self):
-        print('Click on the first position')
-        
-        self.positions = [None, None, None, None]
+        if self.runtime == "Windows":
+            print('Click on the first position')
+            
+            self.positions = [None, None, None, None]
 
-        listener = mouse.Listener(on_click=self.on_click)
-        listener.start()
-        while self.positions[0] is None:
-            time.sleep(0.1)
-        listener.stop()
-        
-        
-        listener = mouse.Listener(on_click=self.on_click)
-        listener.start()
-        print('Click on the second position')
-        while self.positions[2] is None and self.positions[0]!= self.positions[2]:
-            time.sleep(0.5)
+            listener = mouse.Listener(on_click=self.on_click)
+            listener.start()
+            while self.positions[0] is None:
+                time.sleep(0.1)
+            listener.stop()
+            
+            
+            listener = mouse.Listener(on_click=self.on_click)
+            listener.start()
+            print('Click on the second position')
+            while self.positions[2] is None and self.positions[0]!= self.positions[2]:
+                time.sleep(0.5)
 
-        listener.stop()
-        self.await_release = False
-        
+            listener.stop()
+            self.await_release = False
+        else:
+            
+            self.positions = mouse_interface_Linux.get_two_points()
+            
+
+            
         self.tb_x1.setText(str(self.positions[0]))
         self.tb_y1.setText(str(self.positions[1]))
         self.tb_x2.setText(str(self.positions[2]))
         self.tb_y2.setText(str(self.positions[3]))
         return self.positions
-        
-    
+
+
+             
     def on_click(self, x, y, button, pressed):
         if self.await_release == True:
             self.await_release = False

@@ -1,5 +1,6 @@
-from pathlib import Path
 from os import listdir
+from pathlib import Path
+
 from PIL import Image, ImageChops
 
 #input_path = Path(r"P:\Wärmeplanung\01_Intern-Methodik\03_Bearbeitung\02_Vorlagen_Bearbeitung\Veröffentlichung nach dem WPG\In Entwicklung\Zielszenario\V1.5\Export_Zielszenario\Zielszenario_Diagramme neu 5.png")
