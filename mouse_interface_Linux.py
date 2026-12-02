@@ -1,7 +1,7 @@
 import sys
 import time
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets, QtGui
 
 
 class MouseDetector(QtCore.QObject):
@@ -21,6 +21,8 @@ class Screenshot_window(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.p1 = None; self.p2 = None; self.t = 0.0
+        self.cur = None
+        self.setMouseTracking(True)
 
 
 
@@ -28,8 +30,10 @@ class Screenshot_window(QtWidgets.QWidget):
         screen = QtWidgets.QApplication.primaryScreen()
         self.setGeometry(screen.geometry())
 
-        self.bar = QtWidgets.QFrame(self)          # Weiß-Schleier
+        self.bar = QtWidgets.QFrame(self)
         self.bar.setStyleSheet("background-color: rgba(255,255,255,150);")
+        self.bar.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
         self.bar2 = QtWidgets.QFrame(self)         # Kopfleiste
         self.bar2.setStyleSheet("background-color: rgba(0,50,0,255);")
         self.label = QtWidgets.QLabel("Click on position 1", self)
@@ -50,6 +54,9 @@ class Screenshot_window(QtWidgets.QWidget):
     QPushButton:hover   { background-color: rgba(234, 91, 12, 170); }
     QPushButton:pressed { background-color: rgba(234, 91, 12, 120); }
 """)
+        #self.inner_square = QtWidgets.QFrame(self)
+        #self.inner_square.setGeometry(QtCore.QRect(100, 100,1000,1000))
+        #self.inner_square.setStyleSheet("background-color: rgba(0,0,0,0); border: 2px solid #EA5B0C;")
 
 
         h = QtWidgets.QHBoxLayout(self.bar2)
@@ -60,12 +67,40 @@ class Screenshot_window(QtWidgets.QWidget):
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setCursor(QtCore.Qt.CursorShape.CrossCursor)
 
+    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.p1 != None:
+            self.cur = event.globalPosition().toPoint()
+            self._update_mask()
+            self.update()
+        return super().mouseMoveEvent(event)
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        
+        if self.p1 is not None and self.cur is not None:
+            start = self.mapFromGlobal(QtCore.QPoint(*self.p1))
+            rect = QtCore.QRect(start, self.mapFromGlobal(self.cur)).normalized()
+            painter.setPen(QtGui.QPen(QtGui.QColor(234, 91, 12,255), 2))
+            painter.setBrush(QtGui.QColor(234, 91, 12, 10))
+            painter.drawRect(rect)
+        painter.end()
 
     def resizeEvent(self, e):
         self.bar.setGeometry(self.rect())
         self.bar2.setGeometry(0, 0, self.width(), 45)
         self.bar2.raise_()
+        self._update_mask()
         super().resizeEvent(e)
+
+    def _update_mask(self):
+        full = QtGui.QRegion(self.bar.rect())
+        if self.p1 is not None and self.cur is not None:
+            a = self.bar.mapFromGlobal(QtCore.QPoint(*self.p1))
+            b = self.bar.mapFromGlobal(self.cur)
+            hole = QtGui.QRegion(QtCore.QRect(a, b).normalized())
+            full = full.subtracted(hole)
+        self.bar.setMask(full)
+
 
 
 
