@@ -14,6 +14,8 @@ from PySide6 import QtCore, QtGui, QtWidgets
 import mouse_interface_Linux
 from cut_img import cut_img
 
+LOGO_PATH = Path(__file__).parent / "logo" / "ife-screenshot-tool-logo.png"
+
 
 def get_runtime():
     system = platform.platform()
@@ -35,6 +37,7 @@ class MyWidget(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Screenshoter")
+        self.setWindowIcon(QtGui.QIcon(str(LOGO_PATH)))
         self.await_release = False
         self.setFixedSize(500,500)
         self.positions = [None, None, None, None]  # Default positions (x1, y1, x2, y2)
@@ -63,6 +66,11 @@ class MyWidget(QtWidgets.QWidget):
         self.button_screenshot = QtWidgets.QPushButton("Screenshot")
         self.checkbox_gisfit = QtWidgets.QCheckBox("Auf größe eines GIS-Quartiers zuschneiden (Weißer hintergrund nötig)")
         self.layout = QtWidgets.QVBoxLayout(self)
+        logo_label = QtWidgets.QLabel()
+        logo_label.setPixmap(QtGui.QIcon(str(LOGO_PATH)).pixmap(90, 90))
+        logo_label.setAlignment(QtCore.Qt.AlignCenter)
+        
+
         newlayout = QtWidgets.QHBoxLayout()
         newlayout.addWidget(QtWidgets.QLabel("Name:"))
         newlayout.addWidget(self.tb_name)
@@ -212,7 +220,9 @@ class MyWidget(QtWidgets.QWidget):
             print("Invalid position values. Please enter valid integers.")
     
     def get_initial_positions(self):
-        if self.runtime == "Windows":
+        
+        
+        if self.runtime == "xxx":
             print('Click on the first position')
             
             self.positions = [None, None, None, None]
@@ -232,17 +242,21 @@ class MyWidget(QtWidgets.QWidget):
 
             listener.stop()
             self.await_release = False
-        else:
-            
+        elif self.runtime == "Linux" or self.runtime == "Windows":
             self.positions = mouse_interface_Linux.get_two_points()
-            
 
-            
         self.tb_x1.setText(str(self.positions[0]))
         self.tb_y1.setText(str(self.positions[1]))
         self.tb_x2.setText(str(self.positions[2]))
         self.tb_y2.setText(str(self.positions[3]))
         return self.positions
+        
+            
+        
+            
+
+            
+        
 
 
              

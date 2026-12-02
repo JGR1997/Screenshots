@@ -20,30 +20,53 @@ class Screenshot_window(QtWidgets.QWidget):
     closed = QtCore.Signal()          # eigenes Signal beim Schließen
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.p1 = None; self.p2 = None; self.t = 0.0
 
-        #layout = QtWidgets.QHBoxLayout()
-        #layout.addWidget(QtWidgets.QLabel('exit'))
-        self.p1 = None
-        self.p2 = None
-        self.t = 0
-        self.bar = QtWidgets.QFrame(self)
-        self.bar.setGeometry(QtCore.QRect(0, 0, 3000, 3000))
-        self.bar.setStyleSheet("background-color: rgba(255, 255, 255, 150);")
-        self.bar2 = QtWidgets.QFrame(self)
-        self.bar2.setGeometry(QtCore.QRect(0, 0, 3000, 45))
-        self.bar2.setStyleSheet("background-color: rgba(0, 50, 0, 255);")
+
+
+        # nur primärer Bildschirm, volle Fläche inkl. Taskleiste
+        screen = QtWidgets.QApplication.primaryScreen()
+        self.setGeometry(screen.geometry())
+
+        self.bar = QtWidgets.QFrame(self)          # Weiß-Schleier
+        self.bar.setStyleSheet("background-color: rgba(255,255,255,150);")
+        self.bar2 = QtWidgets.QFrame(self)         # Kopfleiste
+        self.bar2.setStyleSheet("background-color: rgba(0,50,0,255);")
         self.label = QtWidgets.QLabel("Click on position 1", self)
-        
-        self.label.setGeometry(QtCore.QRect(200,7,400,30))
-        btn = QtWidgets.QPushButton('exit', self)
-        btn.move(100,10)
-        
-        btn.clicked.connect(self.close)
+        self.label.setStyleSheet(
+    "font-family: 'Nunito'; font-weight: 700; font-size: 12pt; color: #FFFFFF;")
 
-        # Rahmenloses Fenster (nötig auf Windows, damit Transparenz klappt)
-        self.setWindowFlags(QtCore.Qt.WindowType.FramelessWindowHint)
-        # Hintergrund durchsichtig
+        btn = QtWidgets.QPushButton('exit', self)
+        btn.clicked.connect(self.close)
+        btn.setStyleSheet("""
+    QPushButton {
+        background-color: #EA5B0C;   /* FARBE_ORANGE */
+        color: #FFFFFF;              /* FARBE_WEISS */
+        border: none;
+        border-radius: 3px;
+        padding: 3px 14px;
+        font-weight: 600;
+    }
+    QPushButton:hover   { background-color: rgba(234, 91, 12, 170); }
+    QPushButton:pressed { background-color: rgba(234, 91, 12, 120); }
+""")
+
+
+        h = QtWidgets.QHBoxLayout(self.bar2)
+        h.setContentsMargins(10, 4, 10, 4)
+        h.addWidget(btn); h.addWidget(self.label); h.addStretch()
+        self.setWindowFlags(QtCore.Qt.WindowType.FramelessWindowHint
+                            | QtCore.Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setCursor(QtCore.Qt.CursorShape.CrossCursor)
+
+
+    def resizeEvent(self, e):
+        self.bar.setGeometry(self.rect())
+        self.bar2.setGeometry(0, 0, self.width(), 45)
+        self.bar2.raise_()
+        super().resizeEvent(e)
+
 
 
     @QtCore.Slot(int, int)

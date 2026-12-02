@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90" viewBox="0 0 90 90" role="img" aria-labelledby="title">
+  <title id="title">IfE Screenshot-Tool Logo</title>
+  <rect x="0" y="0" width="90" height="90" rx="18" ry="18" fill="#263D31"/>
+  <g fill="none" stroke="#EA5B0C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 30 V22 Q14 14 22 14 H30"/>
+    <path d="M60 14 H68 Q76 14 76 22 V30"/>
+    <path d="M76 60 V68 Q76 76 68 76 H60"/>
+    <path d="M30 76 H22 Q14 76 14 68 V60"/>
+  </g>
+  <rect x="30" y="30" width="30" height="30" rx="3" ry="3" fill="none" stroke="#4DA490" stroke-width="3" stroke-dasharray="5 3"/>
+  <circle cx="60" cy="60" r="4" fill="#FFFFFF"/>
+</svg>

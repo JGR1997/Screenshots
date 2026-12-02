@@ -1,3 +1,4 @@
 *.png
 *.jpeg
-__pycahe__
+!logo/*.png
+__pycache__/
