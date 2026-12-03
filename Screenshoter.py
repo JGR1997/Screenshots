@@ -279,7 +279,7 @@ class MyWidget(QtWidgets.QWidget):
         
 
 
-if __name__ == "__main__":
+def start():
     app = QtWidgets.QApplication([])
     print(os.path.dirname(os.path.abspath(sys.argv[0])))
 
@@ -287,4 +287,7 @@ if __name__ == "__main__":
     widget.resize(800, 600)
     widget.show()
 
-    sys.exit(app.exec())
+    sys.exit(app.exec())    
+
+if __name__ == "__main__":
+    start()

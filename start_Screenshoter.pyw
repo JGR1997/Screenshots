@@ -1,0 +1,3 @@
+import Screenshoter
+
+Screenshoter.start()
